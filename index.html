@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-HK"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#091419"><link rel="icon" href="data:,"><title>AP LEI CHAU　／　03:17</title>
+<style id="waiting">
+body{background:radial-gradient(ellipse at 72% 15%,#293b41,#0b181c 50%,#060b0f);height:100dvh;margin:0;color:#f4efe4;display:grid;place-items:center;font:500 16px/1.6 "PingFang HK",system-ui,sans-serif}
+section{width:min(79vw,470px);margin:0 0 6vh}
+small{color:#e4c493;letter-spacing:.2em;font:600 13px monospace}small:before{content:"";display:inline-block;width:28px;height:8px;background:repeating-linear-gradient(-60deg,#f04c39 0 3px,transparent 3px 6px);margin-right:10px}
+h1{font-size:clamp(32px,6vw,58px);letter-spacing:-.03em;margin:.28em 0}p{color:#bcd1d2;line-height:1.8}
+form{display:flex;gap:8px}form[hidden]{display:none}
+input,button{font:inherit;border:1px solid #718c94;padding:11px;color:#eee;background:#071116;min-width:0}
+input{flex:1}button{background:#efe9da;color:#0b191d;cursor:pointer;padding:10px 24px;font-weight:bold}
+hr{border:0;height:3px;background:#34444a;margin:1em 0}
+i{display:block;width:0;height:3px;background:#ff7056;transition:width .24s}
+</style></head><body><section><small>AP LEI CHAU　／　03:17</small><h1 id="headline">等候接收訊號</h1><hr><i id="bar" style="margin-top:-19px"></i>
+<p id="desc">請使用完整試玩連結，或者貼上試玩密鑰。</p>
+<form id="unlock"><input id="key" type="password" autocomplete="off" required placeholder="試玩密鑰" aria-label="試玩密鑰"><button>開啟</button></form></section>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),form=$('unlock'),head=$('headline'),info=$('desc'),bar=$('bar')
+ const version='93818aa043'
+ const b64=t=>{let s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));let a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+ const embedded=window.embeddedVault
+ const encoder=new TextEncoder()
+ let running=false
+ async function read(id,key,progress){
+  let data
+  if(embedded){data=b64(embedded[id]);delete embedded[id]}
+  else{
+   const res=await fetch('./'+id+'-'+version+'.dat',{credentials:'omit'})
+   if(!res.ok)throw Error('download')
+   if(!progress||!res.body)data=new Uint8Array(await res.arrayBuffer())
+   else{
+    const reader=res.body.getReader(),packets=[]
+    const size=+res.headers.get('Content-Length')||1.7e7
+    let n=0
+    for(;;){const p=await reader.read();if(p.done)break;packets.push(p.value);n+=p.value.length;progress(n,size)}
+    data=new Uint8Array(n);let j=0
+    for(const p of packets){data.set(p,j);j+=p.length}
+   }
+  }
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:encoder.encode(id+'-'+version)},key,data.subarray(12))
+ }
+ async function start(secret){
+  if(running)return
+  let pending='key'
+  try{
+   if(!crypto.subtle||!window.DecompressionStream)throw Error('browser')
+   if(!/^[A-Za-z0-9_-]{43}$/.test(secret))throw Error('key')
+   const key=await crypto.subtle.importKey('raw',b64(secret),'AES-GCM',false,['decrypt'])
+   running=true;form.hidden=true;head.textContent='接通避風塘頻道';info.textContent='正在接收遊戲資料…'
+   const bytes=await read('channel',key,(n,size)=>{
+    bar.style.width=Math.min(90,Math.floor(90*n/size))+'%'
+    info.textContent='下載街景及人物　'+(n/1048576).toFixed(1)+' / '+(size/1048576).toFixed(1)+' MB'
+   })
+   pending='load';bar.style.width='96%';info.textContent='正在準備鴨脷洲大街…'
+   const payload=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+   const offset=new DataView(payload).getUint32(0,true)+4
+   const url=(data,type)=>URL.createObjectURL(new Blob([data],{type}))
+   const reels=new Map()
+   window.getReel=i=>{
+    if(!reels.has(i))reels.set(i,read('r'+i,key).then(data=>url(data,'video/mp4')).catch(e=>{reels.delete(i);throw e}))
+    return reels.get(i)
+   }
+   window.rosterURL=url(new Uint8Array(payload,offset),'application/octet-stream')
+   const script=document.createElement('script')
+   script.src=url(new Uint8Array(payload,4,offset-4),'text/javascript')
+   script.onload=()=>{URL.revokeObjectURL(script.src);script.remove()}
+   script.onerror=()=>{head.textContent='無法開啟遊戲';info.textContent='請用新版 Chrome 或 Safari 重新開啟。'}
+   $('waiting').remove();document.head.appendChild(script)
+  }catch(e){
+   running=false;form.hidden=false;bar.style.width='0';head.textContent='訊號中斷'
+   info.textContent=e.message==='browser'?'請用支援 Web Crypto 嘅新版 Safari 或 Chrome 開啟 HTTPS 網址。':
+    e.message==='download'||e.name==='TypeError'?'未能下載資料，請重新載入。':
+    pending==='key'?'密鑰不符或資料損壞。請重新開啟完整連結。':'請重新整理網頁，再試一次。'
+  }
+ }
+ const fragment=()=>location.hash.slice(1).trim()
+ form.onsubmit=e=>{e.preventDefault();start($('key').value.trim().split('#').pop())}
+ window.addEventListener('hashchange',()=>{if(fragment())start(fragment())})
+ if(fragment())start(fragment())
+ else if(window.localPreview)start(window.localPreview)
+})()
+</script></body></html>
