@@ -1,98 +1,90 @@
-<!doctype html><html lang="zh-HK"><head>
+<!doctype html><html lang="zh-HK" data-release="71af0d5ade"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#091419"><link rel="icon" href="data:,"><title>AP LEI CHAU　／　03:17</title>
+<meta name="theme-color" content="#091419"><link rel="icon" href="data:,"><title>最後一班船　／　鴨脷洲</title>
 <style id="waiting">
-body{background:radial-gradient(ellipse at 72% 15%,#293b41,#0b181c 50%,#060b0f);height:100dvh;margin:0;color:#f4efe4;display:grid;place-items:center;font:500 16px/1.6 "PingFang HK",system-ui,sans-serif}
+body{background:radial-gradient(ellipse at 72% 15%,#293b41,#0b181c 50%,#060b0f);height:100vh;height:100dvh;margin:0;color:#f4efe4;display:grid;place-items:center;font:500 16px/1.6 "PingFang HK",system-ui,sans-serif}
 section{width:min(79vw,470px);margin:0 0 6vh}
 small{color:#e4c493;letter-spacing:.2em;font:600 13px monospace}small:before{content:"";display:inline-block;width:28px;height:8px;background:repeating-linear-gradient(-60deg,#f04c39 0 3px,transparent 3px 6px);margin-right:10px}
-h1{font-size:clamp(32px,6vw,58px);letter-spacing:-.03em;margin:.28em 0}p{color:#bcd1d2;line-height:1.8}
-form{display:flex;gap:8px}form[hidden]{display:none}
-input,button{font:inherit;border:1px solid #718c94;padding:11px;color:#eee;background:#071116;min-width:0}
-input{flex:1}button{background:#efe9da;color:#0b191d;cursor:pointer;padding:10px 24px;font-weight:bold}
-hr{border:0;height:3px;background:#34444a;margin:1em 0}
-i{display:block;width:0;height:3px;background:#ff7056;transition:width .24s}
-</style></head><body><section><small>AP LEI CHAU　／　03:17</small><h1 id="headline">等候接收訊號</h1><hr><i id="bar" style="margin-top:-19px"></i>
-<p id="desc">請使用完整試玩連結，或者貼上試玩密鑰。</p>
-<form id="unlock"><input id="key" type="password" autocomplete="off" required placeholder="試玩密鑰" aria-label="試玩密鑰"><button>開啟</button></form></section>
+h1{font-size:clamp(32px,6vw,58px);letter-spacing:.06em;margin:.28em 0}p{color:#bcd1d2;line-height:1.8;font-variant-numeric:tabular-nums}
+button{font:inherit;border:none;background:#efe9da;color:#0b191d;cursor:pointer;padding:10px 24px;font-weight:bold}
+div{background:#34444a}i{display:block;width:0;height:3px;background:#ff7056;transition:width .2s}
+</style></head><body><section><small>AP LEI CHAU　／　03:17</small><h1>最後一班船</h1>
+<div><i id="bar"></i></div><p id="desc" role="status">正在載入鴨脷洲大街…</p>
+<button id="retry" hidden>重新載入</button></section>
 <script>
-(()=>{
- const $=id=>document.getElementById(id),form=$('unlock'),head=$('headline'),info=$('desc'),bar=$('bar')
- const version='8909bd8d9e'
- const b64=t=>{let s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));let a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
- const embedded=window.embeddedVault
- const encoder=new TextEncoder()
- let running=false
- async function read(id,key,progress){
-  let data
-  if(embedded){data=b64(embedded[id]);delete embedded[id]}
-  else{
-   const res=await fetch('./'+id+'-'+version+'.dat',{credentials:'omit'})
-   if(!res.ok)throw Error('download')
-   if(!progress||!res.body)data=new Uint8Array(await res.arrayBuffer())
-   else{
-    const reader=res.body.getReader(),packets=[]
-    const size=+res.headers.get('Content-Length')||1.7e7
-    let n=0
-    for(;;){const p=await reader.read();if(p.done)break;packets.push(p.value);n+=p.value.length;progress(n,size)}
-    data=new Uint8Array(n);let j=0
-    for(const p of packets){data.set(p,j);j+=p.length}
-   }
-  }
-  return crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:encoder.encode(id+'-'+version)},key,data.subarray(12))
+if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+/*! MIT License
+
+Copyright (c) 2026 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. */
+(()=>{var s=Uint8Array,D=Uint16Array,gr=Int32Array,nr=new s([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),er=new s([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),yr=new s([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),ir=function(r,t){for(var n=new D(31),a=0;a<31;++a)n[a]=t+=1<<r[a-1];for(var i=new gr(n[30]),a=1;a<30;++a)for(var p=n[a];p<n[a+1];++p)i[p]=p-n[a]<<5|a;return{b:n,r:i}},ar=ir(nr,2),or=ar.b,wr=ar.r;or[28]=258,wr[258]=28;var fr=ir(er,0),mr=fr.b,Br=fr.r,W=new D(32768);for(o=0;o<32768;++o)y=(o&43690)>>1|(o&21845)<<1,y=(y&52428)>>2|(y&13107)<<2,y=(y&61680)>>4|(y&3855)<<4,W[o]=((y&65280)>>8|(y&255)<<8)>>1;var y,o,I=(function(r,t,n){for(var a=r.length,i=0,p=new D(t);i<a;++i)r[i]&&++p[r[i]-1];var w=new D(t);for(i=1;i<t;++i)w[i]=w[i-1]+p[i-1]<<1;var c;if(n){c=new D(1<<t);var z=15-t;for(i=0;i<a;++i)if(r[i])for(var A=i<<4|r[i],g=t-r[i],e=w[r[i]-1]++<<g,f=e|(1<<g)-1;e<=f;++e)c[W[e]>>z]=A}else for(c=new D(a),i=0;i<a;++i)r[i]&&(c[i]=W[w[r[i]-1]++]>>15-r[i]);return c}),B=new s(288);for(o=0;o<144;++o)B[o]=8;var o;for(o=144;o<256;++o)B[o]=9;var o;for(o=256;o<280;++o)B[o]=7;var o;for(o=280;o<288;++o)B[o]=8;var o,sr=new s(32);for(o=0;o<32;++o)sr[o]=5;var o;var xr=I(B,9,1);var zr=I(sr,5,1),R=function(r){for(var t=r[0],n=1;n<r.length;++n)r[n]>t&&(t=r[n]);return t},l=function(r,t,n){var a=t/8|0;return(r[a]|r[a+1]<<8)>>(t&7)&n},V=function(r,t){var n=t/8|0;return(r[n]|r[n+1]<<8|r[n+2]<<16)>>(t&7)},Ar=function(r){return(r+7)/8|0},Mr=function(r,t,n){return(t==null||t<0)&&(t=0),(n==null||n>r.length)&&(n=r.length),new s(r.subarray(t,n))};var Sr=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","invalid extra field","date not in range 1980-2099","filename too long","stream finishing","invalid zip data","comment too long"],v=function(r,t,n){var a=new Error(t||Sr[r]);if(a.code=r,Error.captureStackTrace&&Error.captureStackTrace(a,v),!n)throw a;return a},Dr=function(r,t,n,a){var i=r.length,p=a?a.length:0,w=i*8,c=!n,z=t.i,A=c||z!=2,g=t.f||0,e=t.p||0,f=t.b||0,m=t.l,O=t.d,U=t.m,C=t.n;if(!i||g&&!m)return c?new s(0):n.subarray(0,t.b||0);c&&(n=new s(i*3));var E=function(_){var rr=n.length;if(_>rr){var tr=new s(Math.max(rr*2,_));tr.set(n),n=tr}};do{if(!m){g=l(r,e,1);var G=l(r,e+1,3);if(e+=3,G)if(G==1)m=xr,O=zr,U=9,C=5;else if(G==2){var j=l(r,e,31)+257,Y=l(r,e+10,15)+4,d=j+l(r,e+5,31)+1;e+=14;for(var F=new s(d),L=new s(19),h=0;h<Y;++h)L[yr[h]]=l(r,e+h*3,7);e+=Y*3;for(var J=R(L),ur=(1<<J)-1,lr=I(L,J,1),h=0;h<d;){var K=lr[l(r,e,ur)];e+=K&15;var u=K>>4;if(u<16)F[h++]=u;else{var M=0,Z=0;for(u==16?(Z=3+l(r,e,3),e+=2,M=F[h-1]):u==17?(Z=3+l(r,e,7),e+=3):u==18&&(Z=11+l(r,e,127),e+=7);Z--;)F[h++]=M}}var Q=F.subarray(0,j),x=F.subarray(j);U=R(Q),C=R(x),m=I(Q,U,1),O=I(x,C,1)}else v(1);else{var u=Ar(e)+4,q=r[u-4]|r[u-3]<<8,$=u+q;if($>i){z&&v(0);break}A&&E(f+q),n.set(r.subarray(u,Math.min($,u+n.length-f)),f),t.b=f+=q,t.p=e=$*8,t.f=g;continue}if(e>w){z&&v(0);break}}A&&E(f+131072);for(var vr=(1<<U)-1,cr=(1<<C)-1,P=e;;P=e){var M=m[V(r,e)&vr],S=M>>4;if(e+=M&15,e>w){z&&v(0);break}if(M||v(2),S<256)n[f++]=S;else if(S==256){P=e,m=null;break}else{var X=S-254;if(S>264){var h=S-257,T=nr[h];X=l(r,e,(1<<T)-1)+or[h],e+=T}var H=O[V(r,e)&cr],N=H>>4;H||v(3),e+=H&15;var x=mr[N];if(N>3){var T=er[N];x+=V(r,e)&(1<<T)-1,e+=T}if(e>w){z&&v(0);break}A&&E(f+131072);var k=f+X;if(f<x){var b=p-x,pr=Math.min(x,k);for(b+f<0&&v(3);f<pr;++f)n[f]=a[b+f]}for(;f<k;++f)n[f]=n[f-x]}}t.l=m,t.p=P,t.b=f,t.f=g,m&&(g=1,t.m=U,t.d=O,t.n=C)}while(!g&&(A||f<n.length));return f!=n.length&&c?Mr(n,0,f):n.subarray(0,f)};var Ur=new s(0);var Cr=function(r){(r[0]!=31||r[1]!=139||r[2]!=8)&&v(6,"invalid gzip data");var t=r[3],n=10;t&4&&(n+=(r[10]|r[11]<<8)+2);for(var a=(t>>3&1)+(t>>4&1);a>0;a-=!r[n++]);return n+(t&2)},Fr=function(r){var t=r.length;return(r[t-4]|r[t-3]<<8|r[t-2]<<16|r[t-1]<<24)>>>0};function hr(r,t){var n=Cr(r),a=r.length-n-8,i=Fr(r);return(a<0||i>a*1032)&&v(6,"invalid gzip data"),Dr(r.subarray(n,-8),{i:2},t&&t.out||new s(i),t&&t.dictionary)}var Tr=typeof TextDecoder<"u"&&new TextDecoder,Ir=0;try{Tr.decode(Ur,{stream:!0}),Ir=1}catch{}window.unpackGame=hr;})();
+
+</script>
+<script>
+;(async()=>{
+ const version=document.documentElement.dataset.release
+ const info=document.getElementById('desc'),bar=document.getElementById('bar'),retry=document.getElementById('retry')
+ const url=(data,type)=>URL.createObjectURL(new Blob([data],{type}))
+ const failed=()=>{
+  info.textContent='未能載入遊戲，請檢查網絡再試。'
+  retry.hidden=false
+  retry.onclick=()=>location.reload()
  }
- async function start(secret){
-  if(running)return
-  let pending='key'
-  try{
-   if(!crypto.subtle||!window.DecompressionStream)throw Error('browser')
-   if(!/^[A-Za-z0-9_-]{43}$/.test(secret))throw Error('key')
-   const key=await crypto.subtle.importKey('raw',b64(secret),'AES-GCM',false,['decrypt'])
-   running=true;form.hidden=true;head.textContent='接通避風塘頻道';info.textContent='正在接收遊戲資料…'
-   const bytes=await read('channel',key,(n,size)=>{
-    bar.style.width=Math.min(90,Math.floor(90*n/size))+'%'
-    info.textContent='下載街景及人物　'+(n/1048576).toFixed(1)+' / '+(size/1048576).toFixed(1)+' MB'
-   })
-   pending='load';bar.style.width='96%';info.textContent='正在準備鴨脷洲大街…'
-   const payload=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-   const offset=new DataView(payload).getUint32(0,true)+4
-   const url=(data,type)=>URL.createObjectURL(new Blob([data],{type}))
-   // The game builds its menu synchronously. Queue optional media until
-   // after that script runs, including its own first background reel.
-   const script=document.createElement('script')
-   const menuReady=new Promise(resolve=>{
-    script.onload=()=>{URL.revokeObjectURL(script.src);script.remove();setTimeout(resolve,0)}
-   })
-   const reels=new Map()
-   window.getReel=i=>{
-    if(!reels.has(i))reels.set(i,menuReady.then(()=>read('r'+i,key)).then(data=>url(data,'video/mp4')).catch(e=>{reels.delete(i);throw e}))
-    return reels.get(i)
-   }
-   const dubMime=''
-   let dub
-   globalThis.getDub=()=>{
-    if(!dubMime)return Promise.resolve(null)
-    if(!dub)dub=menuReady.then(()=>read('voice',key)).then(data=>url(data,dubMime)).catch(()=>{
-     if(!embedded)dub=null
-     return null
-    })
-    return dub
-   }
-   window.rosterURL=url(new Uint8Array(payload,offset),'application/octet-stream')
-   script.src=url(new Uint8Array(payload,4,offset-4),'text/javascript')
-   script.onerror=()=>{head.textContent='無法開啟遊戲';info.textContent='請用新版 Chrome 或 Safari 重新開啟。'}
-   $('waiting').remove();document.head.appendChild(script)
-  }catch(e){
-   running=false;form.hidden=false;bar.style.width='0';head.textContent='訊號中斷'
-   info.textContent=e.message==='browser'?'請用支援 Web Crypto 嘅新版 Safari 或 Chrome 開啟 HTTPS 網址。':
-    e.message==='download'||e.name==='TypeError'?'未能下載資料，請重新載入。':
-    pending==='key'?'密鑰不符或資料損壞。請重新開啟完整連結。':'請重新整理網頁，再試一次。'
+ async function read(name){
+  const response=await fetch('./'+name+'-'+version+'.dat',{credentials:'omit'})
+  if(!response.ok)throw Error('download')
+  if(name!=='channel'||!response.body)return unpackGame(new Uint8Array(await response.arrayBuffer()))
+  const packed=new Uint8Array(18357693),reader=response.body.getReader()
+  let n=0
+  for(;;){
+   const {value,done}=await reader.read()
+   if(done)break
+   packed.set(value,n)
+   n+=value.length
+   bar.style.width=Math.floor(95*n/packed.length)+'%'
+   info.textContent='下載街景及人物　'+(n/1048576).toFixed(1)+' / '+(packed.length/1048576).toFixed(1)+' MB'
   }
+  if(n!==packed.length)throw Error('incomplete')
+  return unpackGame(packed)
  }
- const fragment=()=>location.hash.slice(1).trim()
- form.onsubmit=e=>{e.preventDefault();start($('key').value.trim().split('#').pop())}
- window.addEventListener('hashchange',()=>{if(fragment())start(fragment())})
- if(fragment())start(fragment())
- else if(window.localPreview)start(window.localPreview)
+ try{
+  const payload=await read('channel')
+  const offset=new DataView(payload.buffer,payload.byteOffset).getUint32(0,true)+4
+  if(offset<=4||offset>=payload.length)throw Error('invalid package')
+  info.textContent='正在準備鴨脷洲大街…'
+  bar.style.width='100%'
+  const script=document.createElement('script')
+  const ready=new Promise(resolve=>{
+   script.onload=()=>{document.getElementById('waiting').remove();URL.revokeObjectURL(script.src);script.remove();setTimeout(resolve,0)}
+  })
+  const reels=new Map()
+  window.getReel=i=>{
+   if(!reels.has(i))reels.set(i,ready.then(()=>read('r'+i)).then(data=>url(data,'video/mp4')).catch(e=>{reels.delete(i);throw e}))
+   return reels.get(i)
+  }
+  window.getDub=()=>Promise.resolve(null)
+  window.rosterURL=url(payload.subarray(offset),'application/octet-stream')
+  script.src=url(payload.subarray(4,offset),'text/javascript')
+  script.onerror=failed
+  document.head.appendChild(script)
+ }catch{failed()}
 })()
 </script></body></html>
