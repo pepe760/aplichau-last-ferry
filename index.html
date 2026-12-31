@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-HK" data-release="57418dd193"><head>
+<!doctype html><html lang="zh-HK" data-release="e7d10fa768" data-mobile-package="lite"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#091419"><link rel="icon" href="data:,"><title>最後一班船　／　鴨脷洲</title>
@@ -11,7 +11,8 @@ button{font:inherit;border:none;background:#efe9da;color:#0b191d;cursor:pointer;
 div{background:#34444a}i{display:block;width:0;height:3px;background:#ff7056;transition:width .2s}
 </style></head><body><section><small>AP LEI CHAU　／　03:17</small><h1>最後一班船</h1>
 <div><i id="bar"></i></div><p id="desc" role="status">正在載入鴨脷洲大街…</p>
-<button id="retry" hidden>重新載入</button></section>
+<button id="retry" hidden>重新載入</button>
+<noscript>請喺瀏覽器開啟 JavaScript，再重新載入。</noscript></section>
 <script>
 if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}
 /*! MIT License
@@ -42,49 +43,87 @@ SOFTWARE. */
 ;(async()=>{
  const version=document.documentElement.dataset.release
  const info=document.getElementById('desc'),bar=document.getElementById('bar'),retry=document.getElementById('retry')
+ const minimal=window.gameSafeMode=new URLSearchParams(location.search).get('lite')==='1'
+ const mobile=minimal||matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1&&innerWidth<1150||/iPhone|iPad|iPod/.test(navigator.userAgent)
+ const channel=mobile?'lite':'channel'
+ const bytes=mobile?16446359:21979948
  const url=(data,type)=>URL.createObjectURL(new Blob([data],{type}))
- const failed=()=>{
-  info.textContent='未能載入遊戲，請檢查網絡再試。'
+ const failed=(message='下載中斷。連返網絡再試，唔使入密碼。')=>{
+  info.textContent=message
   retry.hidden=false
-  retry.onclick=()=>location.reload()
+  retry.textContent='重新載入輕量版'
+  retry.onclick=()=>location.replace(location.pathname+'?lite=1&retry='+Date.now())
  }
- async function read(name){
-  const response=await fetch('./'+name+'-'+version+'.dat',{credentials:'omit'})
-  if(!response.ok)throw Error('download')
-  if(name!=='channel'||!response.body)return unpackGame(new Uint8Array(await response.arrayBuffer()))
-  const packed=new Uint8Array(18358833),reader=response.body.getReader()
-  let n=0
-  for(;;){
-   const {value,done}=await reader.read()
-   if(done)break
-   packed.set(value,n)
-   n+=value.length
-   bar.style.width=Math.floor(95*n/packed.length)+'%'
-   info.textContent='下載街景及人物　'+(n/1048576).toFixed(1)+' / '+(packed.length/1048576).toFixed(1)+' MB'
+ async function read(name,controller=new AbortController()){
+  let timer
+  const watch=()=>{clearTimeout(timer);timer=setTimeout(()=>controller.abort(),30000)}
+  watch()
+  try{
+   const response=await fetch('./'+name+'-'+version+'.dat',{credentials:'omit',signal:controller.signal})
+   if(!response.ok)throw Error(response.status===404?'stale':'download')
+   if(name!==channel||!response.body?.getReader)return unpackGame(new Uint8Array(await response.arrayBuffer()))
+   const packed=new Uint8Array(bytes),reader=response.body.getReader()
+   let n=0
+   for(;;){
+    const {value,done}=await reader.read()
+    if(done)break
+    watch()
+    packed.set(value,n)
+    n+=value.length
+    bar.style.width=Math.floor(95*n/packed.length)+'%'
+    info.textContent=(mobile?'手機街景及人物　':'下載街景及人物　')+(n/1048576).toFixed(1)+' / '+(packed.length/1048576).toFixed(1)+' MB'
+   }
+   if(n!==packed.length)throw Error('incomplete')
+   return unpackGame(packed)
+  }finally{clearTimeout(timer)}
+ }
+ function setupFilms(){
+  // On phones, decode the world first. Keep only the current clip, and let
+  // gameplay release its decoder. A missing film must never block the game.
+  const ready=new Promise(resolve=>{window.gameReady=resolve})
+  const reels=new Map()
+  if(mobile)window.stopReel=()=>{
+   for(const item of reels.values()){
+    item.request.abort()
+    if(item.src)URL.revokeObjectURL(item.src)
+   }
+   reels.clear()
   }
-  if(n!==packed.length)throw Error('incomplete')
-  return unpackGame(packed)
+  window.getReel=i=>{
+   if(minimal)return Promise.resolve(null)
+   if(!reels.has(i)){
+    if(mobile)window.stopReel()
+    const item={request:new AbortController()}
+    item.promise=(mobile?ready:Promise.resolve()).then(()=>read('r'+i,item.request)).then(data=>{
+     if(item.request.signal.aborted)return null
+     return item.src=url(data,'video/mp4')
+    }).catch(e=>{if(reels.get(i)===item)reels.delete(i);throw e})
+    reels.set(i,item)
+   }
+   return reels.get(i).promise
+  }
  }
  try{
-  const payload=await read('channel')
+  const payload=await read(channel)
   const offset=new DataView(payload.buffer,payload.byteOffset).getUint32(0,true)+4
   if(offset<=4||offset>=payload.length)throw Error('invalid package')
   info.textContent='正在準備鴨脷洲大街…'
   bar.style.width='100%'
   const script=document.createElement('script')
-  const ready=new Promise(resolve=>{
-   script.onload=()=>{document.getElementById('waiting').remove();URL.revokeObjectURL(script.src);script.remove();setTimeout(resolve,0)}
-  })
-  const reels=new Map()
-  window.getReel=i=>{
-   if(!reels.has(i))reels.set(i,ready.then(()=>read('r'+i)).then(data=>url(data,'video/mp4')).catch(e=>{reels.delete(i);throw e}))
-   return reels.get(i)
+  setupFilms()
+  const scriptError=()=>failed('未能開始遊戲。請喺瀏覽器直接打開遊戲網址，再試輕量版。')
+  script.onload=()=>{
+   URL.revokeObjectURL(script.src);script.remove()
+   if(info.isConnected)return scriptError()
+   document.getElementById('waiting').remove()
   }
   window.getDub=()=>Promise.resolve(null)
-  window.rosterURL=url(payload.subarray(offset),'application/octet-stream')
+  // Hand the model bytes directly to the game. Some in-app browsers reject
+  // a second fetch of a local Blob URL even when the script itself loads.
+  window.rosterData=payload.buffer.slice(payload.byteOffset+offset,payload.byteOffset+payload.length)
   script.src=url(payload.subarray(4,offset),'text/javascript')
-  script.onerror=failed
+  script.onerror=scriptError
   document.head.appendChild(script)
- }catch{failed()}
+ }catch(e){failed(e.message==='stale'?'遊戲更新咗，請重新載入。':undefined)}
 })()
 </script></body></html>
